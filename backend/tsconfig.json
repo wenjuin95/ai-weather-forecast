@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", // Gives us modern JavaScript features
+    "module": "NodeNext", // Uses Node.js-compatible ES module resolution
+    "moduleResolution": "NodeNext",
+    "rootDir": "./src", // Source TypeScript files live in src/
+    "outDir": "./dist", //Compiled JavaScript goes into dist/
+    "strict": true, // enable stricter type-checking options
+    "esModuleInterop": true, // Makes importing CommonJS packages such as Express easier.
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "sourceMap": true,
+    "declaration": true
+  },
+  "include": ["src", "worker-configuration.d.ts"],
+  "exclude": ["node_modules", "dist"]
+}

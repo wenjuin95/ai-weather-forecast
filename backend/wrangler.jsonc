@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ai-weather-chatbot-api",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-10",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+	"PORT": "3000",
+	"GEMINI_MODEL": "gemini-3.5-flash-lite"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "RATE_LIMITER",
+        "class_name": "RateLimiter"
+      }
+    ]
+  },
+  "exports": {
+    "RateLimiter": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  }
+}
