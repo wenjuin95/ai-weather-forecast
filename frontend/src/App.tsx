@@ -1,5 +1,4 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   searchLocations,
@@ -7,7 +6,7 @@ import {
 } from "./services/weather.service";
 
 import type {
-  Location,
+  Location as WeatherLocation,
   WeatherData,
 } from "./types/weather";
 
@@ -21,12 +20,24 @@ import AdditionalWeatherDetails from "./features/weather/components/AdditionalWe
 import WeatherLoading from "./features/weather/components/WeatherLoading";
 import FloatingAssistant from "./features/chat/components/FloatingAssistant";
 
+const STORAGE_KEY = "ai-weather-chatbot-last-location";
+
 function App() {
   // Location search state
   const [query, setQuery] = useState("");
-  const [locations, setLocations] = useState<Location[]>([]);
+  const [locations, setLocations] = useState<WeatherLocation[]>([]);
   const [selectedLocation, setSelectedLocation] =
-    useState<Location | null>(null);
+    useState<WeatherLocation | null>(() => {
+      try {
+        const savedLocation = localStorage.getItem(STORAGE_KEY);
+
+        return savedLocation
+          ? (JSON.parse(savedLocation) as WeatherLocation)
+          : null;
+      } catch {
+        return null;
+      }
+    });
 
   // Weather data state
   const [weather, setWeather] = useState<WeatherData | null>(null);
@@ -39,6 +50,66 @@ function App() {
 
   // Floating Assistant state
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
+
+  // Restore weather data for the saved location
+  useEffect(() => {
+    if (!selectedLocation) {
+      return;
+    }
+
+    const savedLocation = selectedLocation;
+    let isCancelled = false;
+
+    async function fetchSavedLocationWeather() {
+      setIsLoadingWeather(true);
+      setWeatherError("");
+
+      try {
+        const result = await getCurrentWeather(
+          savedLocation.latitude,
+          savedLocation.longitude,
+        );
+
+        if (!isCancelled) {
+          setWeather(result);
+        }
+      } catch (err) {
+        if (!isCancelled) {
+          setWeatherError(
+            err instanceof Error
+              ? err.message
+              : "Unable to retrieve weather.",
+          );
+        }
+      } finally {
+        if (!isCancelled) {
+          setIsLoadingWeather(false);
+        }
+      }
+    }
+
+    void fetchSavedLocationWeather();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
+
+  // Save the selected location to localStorage
+  useEffect(() => {
+    try {
+      if (selectedLocation) {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify(selectedLocation),
+        );
+      } else {
+        localStorage.removeItem(STORAGE_KEY);
+      }
+    } catch (err) {
+      console.error("Unable to save the selected location:", err);
+    }
+  }, [selectedLocation]);
 
   // Search for locations
   async function handleSearch() {
@@ -74,7 +145,7 @@ function App() {
   }
 
   // Retrieve weather for the selected location
-  async function handleSelectLocation(location: Location) {
+  async function handleSelectLocation(location: WeatherLocation) {
     setSearchError("");
     setWeatherError("");
     setWeather(null);

@@ -9,7 +9,8 @@
   },
   "vars": {
 	"PORT": "3000",
-	"GEMINI_MODEL": "gemini-3.5-flash-lite"
+	"GEMINI_MODEL": "gemini-3.5-flash-lite",
+	"CORS_ORIGINS": "http://localhost:5173,https://ai-weather-forecast.pages.dev"
   },
   "durable_objects": {
     "bindings": [
