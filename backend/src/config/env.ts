@@ -3,7 +3,6 @@ export interface AppConfig {
   geminiApiKey: string | undefined;
   geminiModel: string;
   corsOrigins: string[];
-  rateLimiter?: Env["RATE_LIMITER"];
 }
 
 type EnvironmentVariables = Record<string, string | undefined>;

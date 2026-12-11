@@ -9,6 +9,9 @@ import { createAiRoutes } from "./routes/ai.routes.js";
 export function createApp(config: AppConfig) {
   const app = express();
 
+  // Trust Render's reverse proxy for client IP detection
+  app.set("trust proxy", 1);
+
   // Security headers
   app.use(helmet());
 

@@ -8,7 +8,7 @@ export function createAiRoutes(config: AppConfig) {
 
   router.post(
     "/chat",
-    createAiRateLimiter(config),
+    createAiRateLimiter(),
     createChatWithWeatherHandler(config),
   );
 

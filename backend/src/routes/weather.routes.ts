@@ -13,11 +13,11 @@ export function createWeatherRoutes(config: AppConfig) {
 
   router.get(
     "/search",
-    createWeatherRateLimiter(config),
+    createWeatherRateLimiter(),
     searchWeatherLocations,
   );
 
-  router.get("/current", createWeatherRateLimiter(config), getWeather);
+  router.get("/current", createWeatherRateLimiter(), getWeather);
 
   return router;
 }
