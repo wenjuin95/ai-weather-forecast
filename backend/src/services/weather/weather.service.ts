@@ -59,6 +59,18 @@ export async function getCurrentWeather(
   const response = await fetch(url);
 
   if (!response.ok) {
+    const errorBody = await response.text();
+
+    console.error("Weather API upstream error:", {
+      status: response.status,
+      statusText: response.statusText,
+      retryAfter: response.headers.get("retry-after"),
+      rateLimitLimit: response.headers.get("x-ratelimit-limit"),
+      rateLimitRemaining: response.headers.get("x-ratelimit-remaining"),
+      rateLimitReset: response.headers.get("x-ratelimit-reset"),
+      body: errorBody.slice(0, 1000),
+    });
+
     throw new Error(
       `Weather API request failed with status ${response.status}.`,
     );
