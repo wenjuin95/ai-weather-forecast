@@ -28,8 +28,35 @@ export async function searchLocations(
 
   const url = `${GEOCODING_API_URL}?${params.toString()}`;
 
-  // Send the request to Open-Meteo
-  const response = await fetch(url);
+  let response: Response;
+
+  try {
+    response = await fetch(url);
+  } catch (error) {
+    const cause = error instanceof Error ? error.cause : undefined;
+
+    console.error("Geocoding network diagnostic:", {
+      error: error instanceof Error ? error.message : "Unknown error",
+      cause:
+        cause instanceof AggregateError
+          ? cause.errors.map((item) => ({
+              name: item.name,
+              message: item.message,
+              code: "code" in item ? item.code : undefined,
+              address: "address" in item ? item.address : undefined,
+              port: "port" in item ? item.port : undefined,
+            }))
+          : cause instanceof Error
+            ? {
+                name: cause.name,
+                message: cause.message,
+                code: "code" in cause ? cause.code : undefined,
+              }
+            : cause,
+    });
+
+    throw error;
+  }
 
   if (!response.ok) {
     throw new Error(
