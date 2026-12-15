@@ -1,0 +1,413 @@
+# AI Weather Chatbot — Production Deployment Cheatsheet
+
+## 1. Understand the Production Deployment Architecture
+
+| Component | Hosting | Deployment |
+|---|---|---|
+| Frontend (React + Vite) | Cloudflare Pages | Git push |
+| Backend (Node.js + Express / Cloudflare Worker runtime) | Cloudflare Workers | Wrangler CLI |
+| Weather API | Open-Meteo | No deployment required |
+| AI API | Gemini | No deployment required |
+
+**Important:**
+
+- Frontend changes are deployed through Cloudflare Pages.
+- Backend changes require a separate Wrangler deployment.
+- Pushing code to GitHub does not automatically deploy the backend unless a separate deployment workflow has been configured.
+
+---
+
+## 2. Before Making Changes
+
+Navigate to the project:
+
+```bash
+cd ~/ai-weather-forecast
+```
+
+Check your current Git branch and working tree:
+
+```bash
+git status
+git branch
+```
+
+Make sure you are working on the intended branch.
+
+---
+
+## 3. Scenario A — Frontend Changes Only
+
+Examples:
+- Modify UI or styling.
+- Add a new React component.
+- Add a new page or feature.
+- Modify responsive layouts.
+- Update frontend API integration.
+- Modify frontend validation or state management.
+
+### Step 1: Test locally
+
+```bash
+npm run dev
+```
+
+Open the local development URL and test the modified functionality.
+
+### Step 2: Run production build
+
+```bash
+npm run build
+```
+
+Expected result:
+
+- TypeScript compilation succeeds.
+- Vite production build succeeds.
+- `dist/` is generated successfully.
+
+If the build fails, fix the errors before deployment.
+
+### Step 3: Commit and push
+
+From the project root:
+
+```bash
+git add .
+git commit -m "feat: describe frontend changes"
+git push origin main
+```
+
+Use an appropriate commit prefix:
+
+- `feat:` New feature
+- `fix:` Bug fix
+- `refactor:` Code restructuring
+- `style:` Styling changes
+- `docs:` Documentation changes
+- `chore:` Maintenance
+
+### Step 4: Cloudflare Pages deployment
+
+Cloudflare Pages automatically detects the new commit on the connected `main` branch.
+
+Production build configuration:
+
+```text
+Root directory: frontend
+Build command: npm run build
+Build output directory: dist
+```
+
+Wait until the Cloudflare Pages deployment succeeds.
+
+### Step 5: Verify production
+
+Open your production website.
+
+Check:
+- New feature works.
+- Existing features still work.
+- No browser console errors.
+- API requests succeed.
+- Desktop and mobile layouts work.
+
+**Frontend-only deployment is complete.**
+
+---
+
+## 4. Scenario B — Backend Changes Only
+
+Examples:
+- Add a new API endpoint.
+- Modify existing API routes.
+- Add new backend middleware.
+- Modify weather API integration.
+- Modify Gemini integration.
+- Update validation or error handling.
+- Modify rate limiting.
+- Update security configurations.
+
+### Step 1: Navigate to backend
+
+```bash
+cd ~/ai-weather-forecast/backend
+```
+
+### Step 2: Test locally
+
+Run your backend development command:
+
+```bash
+npm run dev
+```
+
+Test the affected API endpoints using curl, Postman, or your existing test setup.
+
+For example, test the health endpoint:
+
+```bash
+curl http://localhost:3000/api/health
+```
+
+### Step 3: Run production build (if configured)
+
+If your backend has a build script:
+
+```bash
+npm run build
+```
+
+Otherwise, run the project's configured type-checking and tests.
+
+### Step 4: Deploy to Cloudflare Workers
+
+From the backend directory:
+
+```bash
+npx wrangler deploy
+```
+
+Wait for Wrangler to confirm successful deployment.
+
+### Step 5: Verify production backend
+
+Test the production health endpoint:
+
+```bash
+curl -i https://YOUR-WORKER-URL/api/health
+```
+
+Test every modified endpoint.
+
+Check:
+- Correct HTTP status codes.
+- Correct response structure.
+- Weather API requests work.
+- Gemini requests work, if affected.
+- Validation and error handling work.
+- Rate limiting works, if affected.
+
+**Backend-only deployment is complete.**
+
+---
+
+## 5. Scenario C — Both Frontend and Backend Changes
+
+Examples:
+- Add a new weather feature requiring a new API endpoint.
+- Add AI-powered weather recommendations.
+- Add a new frontend component that consumes a new backend API.
+- Change the API request or response structure.
+- Modify the frontend and backend authentication or validation flow.
+
+### Recommended deployment order
+
+**Step 1 — Develop locally**
+
+Implement the frontend and backend changes.
+
+**Step 2 — Test backend locally**
+
+Verify the new or modified API endpoints.
+
+**Step 3 — Test frontend locally**
+
+Verify the frontend communicates correctly with the backend.
+
+**Step 4 — Build frontend**
+
+```bash
+cd ~/ai-weather-forecast/frontend
+npm run build
+```
+
+Fix any errors before proceeding.
+
+**Step 5 — Deploy backend first**
+
+```bash
+cd ~/ai-weather-forecast/backend
+npx wrangler deploy
+```
+
+Verify the production API endpoint.
+
+**Step 6 — Push frontend changes**
+
+```bash
+cd ~/ai-weather-forecast
+git add .
+git commit -m "feat: add new weather feature"
+git push origin main
+```
+
+Cloudflare Pages automatically builds and deploys the frontend.
+
+**Step 7 — Verify the complete production application**
+
+Test the feature through the actual production website.
+
+Make sure the frontend and backend communicate correctly.
+
+---
+
+## 6. Important Production Configurations
+
+### Frontend environment variables
+
+Cloudflare Pages environment variable:
+
+```env
+VITE_API_BASE_URL=https://ai-weather-chatbot-api.ai-weather-chatbot.workers.dev
+```
+
+Remember:
+
+- Configure production variables in Cloudflare Pages.
+- Local `.env` files are not automatically uploaded.
+- If you change a frontend environment variable, trigger a new frontend build and deployment.
+
+### Backend CORS configuration
+
+The backend must allow your production frontend origin.
+
+Example:
+
+```env
+CORS_ORIGINS=https://YOUR-PAGES-DOMAIN.pages.dev
+```
+
+If your production frontend URL changes:
+
+1. Update the backend's `CORS_ORIGINS`.
+2. Deploy the backend again.
+3. Test frontend-to-backend communication.
+
+Do not use a wildcard production origin unless your security requirements explicitly permit it.
+
+### Backend secrets
+
+If you add or rotate backend secrets, configure them using Wrangler:
+
+```bash
+npx wrangler secret put SECRET_NAME
+```
+
+Enter the secret when prompted.
+
+Do not commit API keys or secrets to GitHub.
+
+---
+
+## 7. Quick Reference — What Needs Deployment?
+
+| What did you change? | Git push | Wrangler deploy |
+|---|---|---|
+| Frontend styling | Yes | No |
+| React components | Yes | No |
+| New frontend page | Yes | No |
+| Frontend API integration | Yes | No |
+| New backend endpoint | Yes | Yes |
+| Backend middleware | Yes | Yes |
+| Gemini integration | Yes | Yes |
+| Weather API integration | Yes | Yes |
+| Backend environment configuration | Depends on config storage | Usually |
+| Frontend environment variable | No code push necessarily | No |
+| Both frontend and backend | Yes | Yes |
+
+**Important:** Git push and production deployment are two different things. Git push updates your repository. Wrangler deploy publishes your backend Worker.
+
+---
+
+## 8. Final Production Checklist
+
+Before considering a feature complete:
+
+### Local development
+- [ ] Feature works locally.
+- [ ] No TypeScript errors.
+- [ ] No console errors.
+- [ ] Existing features still work.
+- [ ] Frontend production build succeeds.
+
+### GitHub
+- [ ] Changes committed.
+- [ ] Correct branch selected.
+- [ ] Changes pushed successfully.
+
+### Cloudflare Pages
+- [ ] Production deployment succeeded.
+- [ ] Correct environment variables configured.
+- [ ] Production website loads successfully.
+
+### Cloudflare Workers
+- [ ] Backend deployment succeeded, if applicable.
+- [ ] Production API health check succeeds.
+- [ ] Modified endpoints return correct responses.
+- [ ] CORS configuration is correct.
+- [ ] Secrets are configured correctly.
+
+### End-to-end testing
+- [ ] Frontend communicates with production backend.
+- [ ] Weather data loads successfully.
+- [ ] Gemini integration works, if applicable.
+- [ ] Error handling works.
+- [ ] Desktop and mobile layouts work.
+
+---
+
+## 9. Most Important Commands to Remember
+
+### Frontend
+
+```bash
+cd ~/ai-weather-forecast/frontend
+
+npm run dev
+npm run build
+```
+
+After successful testing:
+
+```bash
+cd ~/ai-weather-forecast
+
+git add .
+git commit -m "feat: describe changes"
+git push origin main
+```
+
+### Backend
+
+```bash
+cd ~/ai-weather-forecast/backend
+
+npm run dev
+npx wrangler deploy
+```
+
+### Git status
+
+```bash
+git status
+git log -5 --oneline
+```
+
+---
+
+## Golden Rule
+
+**Frontend only:**
+
+Local test → Build → Git commit → Git push → Cloudflare Pages deploy → Production test.
+
+**Backend only:**
+
+Local test → Build/type-check (if configured) → Git commit → Git push → Wrangler deploy → Production API test.
+
+**Frontend + Backend:**
+
+Local integration test → Build → Deploy backend → Git push frontend → Cloudflare Pages deploy → End-to-end production test.
+
+Always test locally before deploying to production. Never assume a successful Git push means your backend has been deployed.
