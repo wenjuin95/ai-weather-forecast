@@ -15,18 +15,15 @@ interface TemperatureChartProps {
 }
 
 function TemperatureChart({ weather }: TemperatureChartProps) {
-  const chartData = weather.hourly.time.map((time, index) => {
-    const timePart = time.split("T")[1];
-    const [hour, minute] = timePart.split(":");
-
-    return {
-      time:
-        index === 0
-          ? "Now"
-          : `${hour}:${minute}`,
-      temperature: Math.round(weather.hourly.temperature_2m[index] * 10) / 10,
-    };
-  });
+  const chartData = weather.hourly.map((hour) => ({
+    time: new Date(hour.time).toLocaleTimeString([], {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+      timeZone: weather.timezone,
+    }),
+    temperature: Math.round(hour.temperatureC * 10) / 10,
+  }));
 
   return (
     <section className="mt-6 rounded-xl border border-slate bg-marine p-5 sm:p-6">

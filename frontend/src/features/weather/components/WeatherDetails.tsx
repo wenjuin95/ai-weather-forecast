@@ -9,22 +9,22 @@ function WeatherDetails({ weather }: WeatherDetailsProps) {
   const details = [
     {
       label: "Humidity",
-      value: `${weather.current.relative_humidity_2m}%`,
+      value: `${weather.current.humidity}%`,
       icon: "💧",
     },
     {
       label: "Precipitation",
-      value: `${weather.current.precipitation} ${weather.current_units.precipitation}`,
+      value: `${weather.current.precipitationMm} mm`,
       icon: "🌧️",
     },
     {
       label: "Wind Speed",
-      value: `${weather.current.wind_speed_10m} ${weather.current_units.wind_speed_10m}`,
+      value: `${weather.current.windSpeedKmh} km/h`,
       icon: "💨",
     },
     {
       label: "UV Index",
-      value: weather.current.uv_index.toFixed(1),
+      value: weather.current.uvIndex.toFixed(1),
       icon: "☀️",
     },
   ];

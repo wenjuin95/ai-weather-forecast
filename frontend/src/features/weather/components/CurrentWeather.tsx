@@ -1,4 +1,3 @@
-
 import type { Location, WeatherData } from "../../../types/weather";
 import { getWeatherCondition } from "../../../utils/weather-condition";
 
@@ -8,7 +7,10 @@ interface CurrentWeatherProps {
 }
 
 function CurrentWeather({ weather, location }: CurrentWeatherProps) {
-  const condition = getWeatherCondition(weather.current.weather_code);
+  const condition = getWeatherCondition(
+    weather.current.condition.type,
+    weather.current.condition.description,
+  );
 
   const locationDescription = [
     location.admin1,
@@ -17,8 +19,8 @@ function CurrentWeather({ weather, location }: CurrentWeatherProps) {
     .filter(Boolean)
     .join(", ");
 
-  const temperature = Math.round(weather.current.temperature_2m);
-  const feelsLike = Math.round(weather.current.apparent_temperature);
+  const temperature = Math.round(weather.current.temperatureC);
+  const feelsLike = Math.round(weather.current.feelsLikeC);
 
   const updatedTime = new Date(weather.current.time);
 

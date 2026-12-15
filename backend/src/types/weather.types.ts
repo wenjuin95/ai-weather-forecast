@@ -1,58 +1,60 @@
 /**
- * Units returned by Open-Meteo for current weather data.
+ * Weather condition information supplied by Google Weather API.
  */
-export interface WeatherCurrentUnits {
-  time: string;
-  interval: string;
-  temperature_2m: string;
-  relative_humidity_2m: string;
-  apparent_temperature: string;
-  precipitation: string;
-  weather_code: string;
-  wind_speed_10m: string;
-  wind_direction_10m: string;
-  uv_index: string;
-  visibility: string;
-  surface_pressure: string;
+export interface WeatherCondition {
+  type: string;
+  description: string;
+  iconBaseUri?: string;
 }
 
 /**
- * Current weather measurements returned by Open-Meteo.
+ * Current weather measurements.
  */
 export interface WeatherCurrent {
   time: string;
-  interval: number;
-  temperature_2m: number;
-  relative_humidity_2m: number;
-  apparent_temperature: number;
-  precipitation: number;
-  weather_code: number;
-  wind_speed_10m: number;
-  wind_direction_10m: number;
-  uv_index: number;
-  visibility: number;
-  surface_pressure: number;
+  temperatureC: number;
+  feelsLikeC: number;
+  humidity: number;
+  precipitationMm: number;
+  condition: WeatherCondition;
+  windSpeedKmh: number;
+  windDirectionDegrees: number | null;
+  uvIndex: number;
+  visibilityKm: number | null;
+  pressureHpa: number | null;
 }
 
 /**
- * Complete weather API response from Open-Meteo.
+ * Hourly weather forecast measurements.
+ */
+export interface WeatherHourly {
+  time: string;
+  temperatureC: number;
+  feelsLikeC: number;
+  humidity: number;
+  precipitationProbability: number;
+  precipitationMm: number;
+  condition: WeatherCondition;
+  windSpeedKmh: number;
+}
+
+/**
+ * Daily sunrise and sunset information.
+ */
+export interface WeatherDaily {
+  sunrise: string | null;
+  sunset: string | null;
+}
+
+/**
+ * Normalized weather data returned by the backend.
  */
 export interface WeatherApiResponse {
   latitude: number;
   longitude: number;
-  generationtime_ms: number;
-  utc_offset_seconds: number;
   timezone: string;
-  timezone_abbreviation: string;
-  elevation: number;
-
-  current_units: WeatherCurrentUnits;
   current: WeatherCurrent;
-
-  hourly_units: WeatherHourlyUnits;
-  hourly: WeatherHourly;
-
-  daily_units: WeatherDailyUnits;
+  hourly: WeatherHourly[];
   daily: WeatherDaily;
 }
 
@@ -79,50 +81,4 @@ export interface GeocodingLocation {
  */
 export interface GeocodingApiResponse {
   results?: GeocodingLocation[];
-}
-
-/**
- * Units returned by Open-Meteo for hourly forecast data.
- */
-export interface WeatherHourlyUnits {
-  time: string;
-  temperature_2m: string;
-  relative_humidity_2m: string;
-  apparent_temperature: string;
-  precipitation_probability: string;
-  precipitation: string;
-  weather_code: string;
-  wind_speed_10m: string;
-}
-
-/**
- * Hourly weather measurements returned by Open-Meteo.
- */
-export interface WeatherHourly {
-  time: string[];
-  temperature_2m: number[];
-  relative_humidity_2m: number[];
-  apparent_temperature: number[];
-  precipitation_probability: number[];
-  precipitation: number[];
-  weather_code: number[];
-  wind_speed_10m: number[];
-}
-
-/**
- * Units returned by Open-Meteo for daily forecast data.
- */
-export interface WeatherDailyUnits {
-  time: string;
-  sunrise: string;
-  sunset: string;
-}
-
-/**
- * Daily weather measurements returned by Open-Meteo.
- */
-export interface WeatherDaily {
-  time: string[];
-  sunrise: string[];
-  sunset: string[];
 }

@@ -1,3 +1,4 @@
+
 import type { WeatherData } from "../../../types/weather";
 import { getWindDirection } from "../../../utils/wind-direction";
 
@@ -12,48 +13,58 @@ function AdditionalWeatherDetails({
   const daily = weather.daily;
 
   const windDirection = getWindDirection(
-    current.wind_direction_10m,
+    current.windDirectionDegrees,
   );
 
-  const visibilityKm = (
-    current.visibility / 1000
-  ).toFixed(2);
+  function formatLocalTime(dateTime: string | null): string {
+    if (!dateTime) {
+      return "Unavailable";
+    }
 
-  function formatLocalTime(dateTime: string): string {
-    const time = dateTime.split("T")[1];
-    const [hour, minute] = time.split(":");
+    const date = new Date(dateTime);
 
-    const hours = Number(hour);
-    const period = hours >= 12 ? "PM" : "AM";
-    const displayHour = hours % 12 || 12;
+    if (Number.isNaN(date.getTime())) {
+      return "Unavailable";
+    }
 
-    return `${displayHour}:${minute} ${period}`;
+    return date.toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+      timeZone: weather.timezone,
+    });
   }
 
   const details = [
     {
       label: "Sunrise",
-      value: formatLocalTime(daily.sunrise[0]),
+      value: formatLocalTime(daily.sunrise),
       icon: "🌅",
     },
     {
       label: "Sunset",
-      value: formatLocalTime(daily.sunset[0]),
+      value: formatLocalTime(daily.sunset),
       icon: "🌇",
     },
     {
       label: "Wind Direction",
-      value: `${windDirection} · ${current.wind_direction_10m}°`,
+      value: `${windDirection} · ${current.windDirectionDegrees}°`,
       icon: "🧭",
     },
     {
       label: "Visibility",
-      value: `${visibilityKm} km`,
+      value:
+        current.visibilityKm === null
+          ? "Unavailable"
+          : `${current.visibilityKm.toFixed(2)} km`,
       icon: "👁️",
     },
     {
       label: "Atmospheric Pressure",
-      value: `${current.surface_pressure.toFixed(1)} hPa`,
+      value:
+        current.pressureHpa === null
+          ? "Unavailable"
+          : `${current.pressureHpa.toFixed(1)} hPa`,
       icon: "🌡️",
     },
   ];

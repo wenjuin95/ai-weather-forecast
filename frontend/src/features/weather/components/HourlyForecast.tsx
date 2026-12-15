@@ -7,20 +7,28 @@ interface HourlyForecastProps {
 }
 
 function HourlyForecast({ weather }: HourlyForecastProps) {
-  const hourly = weather.hourly;
-
-  const forecastHours = hourly.time.map((time, index) => {
-    const condition = getWeatherCondition(hourly.weather_code[index]);
+  const forecastHours = weather.hourly.map((hour) => {
+    const condition = getWeatherCondition(
+      hour.condition.type,
+      hour.condition.description,
+    );
 
     return {
-      time,
+      time: hour.time,
       condition,
-      temperature: hourly.temperature_2m[index],
-      feelsLike: hourly.apparent_temperature[index],
-      rainProbability: hourly.precipitation_probability[index],
-      windSpeed: hourly.wind_speed_10m[index],
+      temperature: hour.temperatureC,
+      feelsLike: hour.feelsLikeC,
+      rainProbability: hour.precipitationProbability,
+      windSpeed: hour.windSpeedKmh,
     };
   });
+
+  const formatHour = (time: string) =>
+    new Date(time).toLocaleTimeString([], {
+      hour: "numeric",
+      hour12: true,
+      timeZone: weather.timezone,
+    });
 
   return (
     <section className="mt-6 rounded-xl border border-slate bg-marine p-5 sm:p-6">
@@ -36,7 +44,7 @@ function HourlyForecast({ weather }: HourlyForecastProps) {
 
       {/* Mobile: Vertical scrolling list */}
       <div className="mt-5 max-h-[420px] space-y-3 overflow-y-auto pr-2 sm:hidden">
-        {forecastHours.map((hour, index) => (
+        {forecastHours.map((hour) => (
           <div
             key={hour.time}
             className="rounded-xl border border-slate bg-surface p-3"
@@ -54,12 +62,7 @@ function HourlyForecast({ weather }: HourlyForecastProps) {
               {/* Time and Condition */}
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-white">
-                  {index === 0
-                    ? "Now"
-                    : new Date(hour.time).toLocaleTimeString([], {
-                        hour: "numeric",
-                        hour12: true,
-                      })}
+                  {formatHour(hour.time)}
                 </p>
 
                 <p className="truncate text-xs text-gray-muted">
@@ -95,18 +98,13 @@ function HourlyForecast({ weather }: HourlyForecastProps) {
 
       {/* Desktop: Horizontal forecast cards */}
       <div className="mt-5 hidden gap-3 overflow-x-auto pb-3 sm:flex">
-        {forecastHours.map((hour, index) => (
+        {forecastHours.map((hour) => (
           <div
             key={hour.time}
             className="min-w-[140px] shrink-0 rounded-xl border border-slate bg-surface p-4 text-center"
           >
             <p className="text-sm font-medium text-gray-text">
-              {index === 0
-                ? "Now"
-                : new Date(hour.time).toLocaleTimeString([], {
-                    hour: "numeric",
-                    hour12: true,
-                  })}
+              {formatHour(hour.time)}
             </p>
 
             <span

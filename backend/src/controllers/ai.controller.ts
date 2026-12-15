@@ -103,6 +103,7 @@ export function createChatWithWeatherHandler(config: AppConfig) {
       const weather = await getCurrentWeather(
         location.latitude,
         location.longitude,
+        config.googleWeatherApiKey,
       );
 
       //Passes the weather data and system instructions to Gemini.

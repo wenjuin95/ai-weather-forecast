@@ -43,66 +43,72 @@ export async function searchWeatherLocations(
 /**
  * Retrieve current weather.
  */
-export async function getWeather(req: Request, res: Response): Promise<void> {
-  const latitudeValue = req.query.latitude;
-  const longitudeValue = req.query.longitude;
 
-  // Validate that both coordinates are provided as strings
-  if (
-    typeof latitudeValue !== "string" ||
-    typeof longitudeValue !== "string" ||
-    !latitudeValue.trim() ||
-    !longitudeValue.trim()
-  ) {
-    res.status(400).json({
-      success: false,
-      message: "Valid latitude and longitude are required.",
-    });
-    return;
-  }
+/**
+ * Create the weather retrieval handler.
+ */
+export function createGetWeather(apiKey: string | undefined) {
+  return async function getWeather(req: Request, res: Response): Promise<void> {
+    const latitudeValue = req.query.latitude;
+    const longitudeValue = req.query.longitude;
 
-  const latitude = Number(latitudeValue);
-  const longitude = Number(longitudeValue);
+    // Validate that both coordinates are provided as strings
+    if (
+      typeof latitudeValue !== "string" ||
+      typeof longitudeValue !== "string" ||
+      !latitudeValue.trim() ||
+      !longitudeValue.trim()
+    ) {
+      res.status(400).json({
+        success: false,
+        message: "Valid latitude and longitude are required.",
+      });
+      return;
+    }
 
-  // Validate numeric coordinates
-  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-    res.status(400).json({
-      success: false,
-      message: "Latitude and longitude must be valid numbers.",
-    });
-    return;
-  }
+    const latitude = Number(latitudeValue);
+    const longitude = Number(longitudeValue);
 
-  // Validate coordinate ranges
-  if (latitude < -90 || latitude > 90) {
-    res.status(400).json({
-      success: false,
-      message: "Latitude must be between -90 and 90.",
-    });
-    return;
-  }
+    // Validate numeric coordinates
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+      res.status(400).json({
+        success: false,
+        message: "Latitude and longitude must be valid numbers.",
+      });
+      return;
+    }
 
-  if (longitude < -180 || longitude > 180) {
-    res.status(400).json({
-      success: false,
-      message: "Longitude must be between -180 and 180.",
-    });
-    return;
-  }
+    // Validate coordinate ranges
+    if (latitude < -90 || latitude > 90) {
+      res.status(400).json({
+        success: false,
+        message: "Latitude must be between -90 and 90.",
+      });
+      return;
+    }
 
-  try {
-    const weather = await getCurrentWeather(latitude, longitude);
+    if (longitude < -180 || longitude > 180) {
+      res.status(400).json({
+        success: false,
+        message: "Longitude must be between -180 and 180.",
+      });
+      return;
+    }
 
-    res.status(200).json({
-      success: true,
-      data: weather,
-    });
-  } catch (error) {
-    console.error("Weather retrieval error:", error);
+    try {
+      const weather = await getCurrentWeather(latitude, longitude, apiKey);
 
-    res.status(502).json({
-      success: false,
-      message: "Unable to retrieve weather information right now.",
-    });
-  }
+      res.status(200).json({
+        success: true,
+        data: weather,
+      });
+    } catch (error) {
+      console.error("Weather retrieval error:", error);
+
+      res.status(502).json({
+        success: false,
+        message: "Unable to retrieve weather information right now.",
+      });
+    }
+  };
 }

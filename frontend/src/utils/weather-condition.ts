@@ -1,47 +1,56 @@
-export interface WeatherCondition {
+export interface WeatherConditionDisplay {
   description: string;
   icon: string;
 }
 
 /**
- * Convert Open-Meteo WMO weather codes into descriptions and icons.
+ * Convert Google Weather API condition types into display icons.
+ * The description comes directly from Google Weather API.
  */
-export function getWeatherCondition(code: number): WeatherCondition {
-  const conditions: Record<number, WeatherCondition> = {
-    0: { description: "Clear Sky", icon: "☀️" },
-    1: { description: "Mainly Clear", icon: "🌤️" },
-    2: { description: "Partly Cloudy", icon: "⛅" },
-    3: { description: "Overcast", icon: "☁️" },
-    45: { description: "Foggy", icon: "🌫️" },
-    48: { description: "Depositing Rime Fog", icon: "🌫️" },
-    51: { description: "Light Drizzle", icon: "🌦️" },
-    53: { description: "Moderate Drizzle", icon: "🌦️" },
-    55: { description: "Dense Drizzle", icon: "🌧️" },
-    56: { description: "Light Freezing Drizzle", icon: "🌧️" },
-    57: { description: "Dense Freezing Drizzle", icon: "🌧️" },
-    61: { description: "Slight Rain", icon: "🌧️" },
-    63: { description: "Moderate Rain", icon: "🌧️" },
-    65: { description: "Heavy Rain", icon: "🌧️" },
-    66: { description: "Light Freezing Rain", icon: "🌧️" },
-    67: { description: "Heavy Freezing Rain", icon: "🌧️" },
-    71: { description: "Slight Snowfall", icon: "🌨️" },
-    73: { description: "Moderate Snowfall", icon: "🌨️" },
-    75: { description: "Heavy Snowfall", icon: "❄️" },
-    77: { description: "Snow Grains", icon: "❄️" },
-    80: { description: "Slight Rain Showers", icon: "🌦️" },
-    81: { description: "Moderate Rain Showers", icon: "🌧️" },
-    82: { description: "Violent Rain Showers", icon: "⛈️" },
-    85: { description: "Slight Snow Showers", icon: "🌨️" },
-    86: { description: "Heavy Snow Showers", icon: "❄️" },
-    95: { description: "Thunderstorm", icon: "⛈️" },
-    96: { description: "Thunderstorm with Slight Hail", icon: "⛈️" },
-    99: { description: "Thunderstorm with Heavy Hail", icon: "⛈️" },
+export function getWeatherCondition(
+  type: string,
+  description: string,
+): WeatherConditionDisplay {
+  const icons: Record<string, string> = {
+    CLEAR: "☀️",
+    MOSTLY_CLEAR: "🌤️",
+    PARTLY_CLOUDY: "⛅",
+    MOSTLY_CLOUDY: "🌥️",
+    CLOUDY: "☁️",
+
+    WINDY: "💨",
+    WIND_AND_RAIN: "🌧️",
+
+    LIGHT_RAIN: "🌦️",
+    LIGHT_RAIN_SHOWERS: "🌦️",
+    CHANCE_OF_RAIN: "🌦️",
+    SCATTERED_SHOWERS: "🌦️",
+    SCATTERED_THUNDERSTORMS: "⛈️",
+    RAIN: "🌧️",
+    LIGHT_TO_MODERATE_RAIN: "🌧️",
+    MODERATE_TO_HEAVY_RAIN: "🌧️",
+    HEAVY_RAIN: "🌧️",
+    RAIN_SHOWERS: "🌧️",
+
+    LIGHT_SNOW: "🌨️",
+    SNOW: "❄️",
+    HEAVY_SNOW: "❄️",
+    SNOW_SHOWERS: "🌨️",
+    SLEET: "🌨️",
+    HAIL: "🌨️",
+
+    FOG: "🌫️",
+    HAZE: "🌫️",
+    SMOKE: "🌫️",
+    DUST: "🌫️",
+
+    THUNDERSTORM: "⛈️",
+    THUNDERSHOWER: "⛈️",
+    STRONG_THUNDERSTORMS: "⛈️",
   };
 
-  return (
-    conditions[code] ?? {
-      description: "Unknown Weather Condition",
-      icon: "🌡️",
-    }
-  );
+  return {
+    description: description || "Unknown Weather Condition",
+    icon: icons[type] ?? "🌡️",
+  };
 }

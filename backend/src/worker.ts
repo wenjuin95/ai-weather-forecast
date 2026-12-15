@@ -1,3 +1,11 @@
+declare global {
+  namespace Cloudflare {
+    interface Env {
+      GOOGLE_WEATHER_API_KEY: string;
+    }
+  }
+}
+
 import { env } from "cloudflare:workers";
 import { httpServerHandler } from "cloudflare:node";
 
@@ -9,6 +17,7 @@ const config = {
     PORT: env.PORT,
     GEMINI_API_KEY: env.GEMINI_API_KEY,
     GEMINI_MODEL: env.GEMINI_MODEL,
+    GOOGLE_WEATHER_API_KEY: env.GOOGLE_WEATHER_API_KEY,
     CORS_ORIGINS: env.CORS_ORIGINS,
   }),
   rateLimiter: env.RATE_LIMITER,
