@@ -1,4 +1,3 @@
-
 import type { WeatherData } from "../../../types/weather";
 
 interface WeatherDetailsProps {
@@ -30,40 +29,43 @@ function WeatherDetails({ weather }: WeatherDetailsProps) {
   ];
 
   return (
-    <section aria-labelledby="weather-details-heading">
+    <section
+      aria-labelledby="weather-details-heading"
+      className="rounded-2xl border border-border-subtle bg-surface/80 p-5 shadow-xl shadow-black/30 backdrop-blur-md sm:p-6"
+    >
       <div className="mb-4">
         <h3
           id="weather-details-heading"
-          className="text-lg font-semibold text-white"
+          className="text-lg font-semibold text-text-primary"
         >
-          Weather Details
+          Atmospheric Metrics
         </h3>
 
-        <p className="mt-1 text-sm text-gray-muted">
-          Current environmental conditions
+        <p className="mt-0.5 text-xs text-gray-muted">
+          Real-time environmental measurements
         </p>
       </div>
 
-      <dl className="grid grid-cols-2 gap-3 sm:gap-4">
+      <dl className="grid grid-cols-2 gap-3">
         {details.map((detail) => (
           <div
             key={detail.label}
-            className="flex min-h-28 flex-col justify-between rounded-xl border border-slate bg-surface p-4 transition-colors hover:border-gray-muted sm:min-h-32 sm:p-5"
+            className="flex min-h-28 flex-col justify-between rounded-xl border border-border-subtle bg-surface-elevated/70 p-4 transition hover:border-border-strong hover:bg-surface-elevated"
           >
             <div className="flex items-center justify-between gap-2">
-              <dt className="text-xs text-gray-muted sm:text-sm">
+              <dt className="text-[11px] font-medium uppercase tracking-wider text-gray-muted">
                 {detail.label}
               </dt>
 
               <span
-                className="text-xl"
+                className="flex h-7 w-7 items-center justify-center rounded-lg bg-surface text-sm"
                 aria-hidden="true"
               >
                 {detail.icon}
               </span>
             </div>
 
-            <dd className="mt-4 wrap-break-word text-lg font-semibold text-white sm:text-xl">
+            <dd className="mt-3 font-mono text-lg font-semibold text-text-primary tabular-nums sm:text-xl">
               {detail.value}
             </dd>
           </div>

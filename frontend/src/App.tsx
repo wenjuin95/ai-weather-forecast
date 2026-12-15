@@ -30,7 +30,6 @@ function App() {
     useState<WeatherLocation | null>(() => {
       try {
         const savedLocation = localStorage.getItem(STORAGE_KEY);
-
         return savedLocation
           ? (JSON.parse(savedLocation) as WeatherLocation)
           : null;
@@ -127,7 +126,6 @@ function App() {
 
     try {
       const results = await searchLocations(query.trim());
-
       setLocations(results);
 
       if (results.length === 0) {
@@ -175,31 +173,41 @@ function App() {
     if (!selectedLocation || isLoadingWeather) {
       return;
     }
-
     handleSelectLocation(selectedLocation);
   }
 
   return (
-    <div className="">
-      {/* Main Dashboard */}
-      <main className="mx-auto w-full">
-        {/* Weather Dashboard */}
-        <section className=" bg-marine p-4 sm:p-6 lg:p-8">
-          <h2 className="text-lg font-semibold text-white sm:text-xl">
-            Weather Dashboard
-          </h2>
-
-          <p className="mt-2 text-sm text-gray-text">
-            Search for a location to view its current weather conditions.
-          </p>
+    <div className="min-h-screen text-gray-text selection:bg-accent/20 selection:text-accent">
+      {/* Main Container */}
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
+        {/* Top Header & Search Bar Area */}
+        <header className="rounded-2xl border border-border-subtle bg-surface/80 p-5 shadow-2xl shadow-black/40 backdrop-blur-xl sm:p-7">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <div className="flex items-center gap-2.5">
+                <span className="inline-block h-2 w-2 rounded-full bg-accent shadow-[0_0_10px_var(--color-accent)]" />
+                <span className="font-mono text-xs font-medium uppercase tracking-wider text-accent">
+                  Atmospheric Telemetry
+                </span>
+              </div>
+              <h1 className="mt-1 text-xl font-bold text-text-primary sm:text-2xl">
+                Weather Dashboard
+              </h1>
+              <p className="mt-1 text-sm text-gray-text">
+                Search any city worldwide for real-time conditions and AI insights.
+              </p>
+            </div>
+          </div>
 
           {/* Location Search */}
-          <LocationSearch
-            query={query}
-            onQueryChange={setQuery}
-            onSearch={handleSearch}
-            isSearching={isSearching}
-          />
+          <div className="mt-5">
+            <LocationSearch
+              query={query}
+              onQueryChange={setQuery}
+              onSearch={handleSearch}
+              isSearching={isSearching}
+            />
+          </div>
 
           {/* Location Search Results */}
           <LocationResults
@@ -211,8 +219,9 @@ function App() {
           {searchError && (
             <div
               role="alert"
-              className="mt-4 rounded-lg border border-red-900 bg-red-950/30 p-3 text-sm text-red-300"
+              className="mt-4 flex items-center gap-2.5 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300"
             >
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-red-400" />
               {searchError}
             </div>
           )}
@@ -221,88 +230,96 @@ function App() {
           {weatherError && (
             <div
               role="alert"
-              className="mt-4 flex flex-col gap-3 rounded-lg border border-red-900 bg-red-950/30 p-4 sm:flex-row sm:items-center sm:justify-between"
+              className="mt-4 flex flex-col gap-3 rounded-xl border border-red-500/20 bg-red-500/10 p-4 sm:flex-row sm:items-center sm:justify-between"
             >
-              <p className="text-sm text-red-300">
-                {weatherError}
-              </p>
+              <div className="flex items-center gap-2.5 text-sm text-red-300">
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-red-400" />
+                <p>{weatherError}</p>
+              </div>
 
               <button
                 type="button"
                 onClick={handleRetryWeather}
                 disabled={isLoadingWeather}
-                className="shrink-0 rounded-lg border border-red-800 px-4 py-2 text-sm font-medium text-red-200 transition hover:bg-red-900/40 disabled:cursor-not-allowed disabled:opacity-50"
+                className="shrink-0 rounded-lg border border-red-400/30 bg-red-500/10 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-red-200 transition hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Try Again
               </button>
             </div>
           )}
+        </header>
 
-          {/* Weather Loading State */}
-          {isLoadingWeather && <WeatherLoading />}
+        {/* Weather Loading State */}
+        {isLoadingWeather && (
+          <div className="mt-6">
+            <WeatherLoading />
+          </div>
+        )}
 
-          {/* Current Weather */}
-          {weather && selectedLocation && (
-            <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Active Weather Bento Grid */}
+        {weather && selectedLocation && (
+          <section className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+            {/* Left Column - Main Weather & Chart */}
+            <div className="space-y-6 lg:col-span-8">
+              <CurrentWeather
+                weather={weather}
+                location={selectedLocation}
+              />
 
-              {/* Left Column - Main Weather */}
-              <div className="space-y-6 lg:col-span-8">
-                <CurrentWeather
-                  weather={weather}
-                  location={selectedLocation}
-                />
-
-                <TemperatureChart weather={weather} />
-
-              </div>
-
-              {/* Right Column - Weather Details */}
-              <div className="space-y-6 lg:col-span-4">
-                <WeatherDetails weather={weather} />
-
-                <AdditionalWeatherDetails weather={weather} />
-              </div>
-
-              {/* Full Width - Hourly Forecast */}
-              <div className="lg:col-span-12">
-                <HourlyForecast weather={weather} />
-              </div>
-
+              <TemperatureChart weather={weather} />
             </div>
+
+            {/* Right Column - Weather Metrics */}
+            <div className="space-y-6 lg:col-span-4">
+              <WeatherDetails weather={weather} />
+
+              <AdditionalWeatherDetails weather={weather} />
+            </div>
+
+            {/* Full Width - Hourly Forecast */}
+            <div className="lg:col-span-12">
+              <HourlyForecast weather={weather} />
+            </div>
+          </section>
+        )}
+
+        {/* Modern Empty State */}
+        {!weather &&
+          !isLoadingWeather &&
+          locations.length === 0 &&
+          !searchError &&
+          !weatherError && (
+            <section className="relative mt-6 flex min-h-80 flex-col items-center justify-center overflow-hidden rounded-2xl border border-border-subtle bg-surface/60 p-8 text-center backdrop-blur-md">
+              {/* Ambient center glow */}
+              <div
+                className="pointer-events-none absolute h-40 w-40 rounded-full bg-accent/10 blur-3xl"
+                aria-hidden="true"
+              />
+
+              <div
+                className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-border-strong bg-surface-elevated text-3xl shadow-inner"
+                aria-hidden="true"
+              >
+                🌤️
+              </div>
+
+              <h2 className="mt-5 text-lg font-semibold text-text-primary">
+                No Location Selected
+              </h2>
+
+              <p className="mt-2 max-w-md text-sm leading-relaxed text-gray-text">
+                Enter a city name in the search bar above to inspect live
+                temperature telemetry, atmospheric metrics, and hourly forecasts.
+              </p>
+            </section>
           )}
-
-           {/* Initial State */}
-           {!weather &&
-             !isLoadingWeather &&
-             locations.length === 0 &&
-             !searchError &&
-             !weatherError && (
-               <div className="mt-6 flex min-h-64 flex-col items-center justify-center rounded-xl border border-dashed border-slate bg-surface p-6 text-center sm:min-h-72">
-                 <div
-                   className="flex h-16 w-16 items-center justify-center rounded-full bg-marine text-3xl"
-                   aria-hidden="true"
-                 >
-                   🌤️
-                 </div>
-
-                 <h3 className="mt-5 text-lg font-semibold text-white">
-                   Check the Weather
-                 </h3>
-
-                 <p className="mt-2 max-w-sm text-sm leading-relaxed text-gray-muted">
-                   Search for a city or location above to explore current
-                   weather conditions, temperature trends and hourly forecasts.
-                 </p>
-               </div>
-           )}
-        </section>
       </main>
 
       <FloatingAssistant
         isOpen={isAssistantOpen}
         onToggle={() => setIsAssistantOpen((previous) => !previous)}
         onClose={() => setIsAssistantOpen(false)}
-		location={selectedLocation}
+        location={selectedLocation}
       />
     </div>
   );
