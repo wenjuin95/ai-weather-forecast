@@ -24,6 +24,14 @@ export interface LocationSearchResponse {
 }
 
 /**
+ * Response from GET /api/weather/reverse.
+ */
+export interface ReverseGeocodingResponse {
+  success: boolean;
+  data: Location;
+}
+
+/**
  * Weather condition information supplied by Google Weather API.
  */
 export interface WeatherCondition {

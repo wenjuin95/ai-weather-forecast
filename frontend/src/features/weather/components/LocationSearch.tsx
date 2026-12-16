@@ -1,3 +1,4 @@
+
 interface LocationSearchProps {
   query: string;
   onQueryChange: (value: string) => void;
@@ -53,10 +54,7 @@ function LocationSearch({
               aria-hidden="true"
             />
           )}
-
-          <span>
-            {isSearching ? "Searching..." : "Search"}
-          </span>
+          <span>{isSearching ? "Searching..." : "Search"}</span>
         </button>
       </div>
 

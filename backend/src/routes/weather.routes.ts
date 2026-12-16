@@ -6,6 +6,7 @@ import { createWeatherRateLimiter } from "../middleware/rate-limit.middleware.js
 import {
   searchWeatherLocations,
   createGetWeather,
+  reverseWeatherLocation,
 } from "../controllers/weather.controller.js";
 
 export function createWeatherRoutes(config: AppConfig) {
@@ -21,6 +22,12 @@ export function createWeatherRoutes(config: AppConfig) {
     "/current",
     createWeatherRateLimiter(config),
     createGetWeather(config.googleWeatherApiKey),
+  );
+
+  router.get(
+    "/reverse",
+    createWeatherRateLimiter(config),
+    reverseWeatherLocation,
   );
 
   return router;

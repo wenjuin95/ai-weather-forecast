@@ -7,6 +7,10 @@ interface CurrentWeatherProps {
   location: Location;
 }
 
+function formatLocationName(name: string): string {
+  return name.replace(/\s+City$/i, "");
+}
+
 function CurrentWeather({ weather, location }: CurrentWeatherProps) {
   const [imgError, setImgError] = useState(false);
 
@@ -50,7 +54,7 @@ function CurrentWeather({ weather, location }: CurrentWeatherProps) {
             id="current-weather-heading"
             className="mt-1 text-2xl font-bold text-text-primary sm:text-3xl"
           >
-            {location.name}
+            {formatLocationName(location.name)}
           </h3>
 
           {locationDescription && (

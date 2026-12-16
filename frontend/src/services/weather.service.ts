@@ -1,6 +1,7 @@
 import type {
   LocationSearchResponse,
   CurrentWeatherResponse,
+  ReverseGeocodingResponse,
   Location,
   WeatherData,
 } from "../types/weather";
@@ -102,6 +103,28 @@ export async function getCurrentWeather(
   );
 
   const result = (await response.json()) as CurrentWeatherResponse;
+
+  return result.data;
+}
+
+/**
+ * Retrieve a location name from geographic coordinates.
+ */
+export async function reverseGeocode(
+  latitude: number,
+  longitude: number,
+): Promise<Location> {
+  const searchParams = new URLSearchParams({
+    latitude: String(latitude),
+    longitude: String(longitude),
+  });
+
+  const response = await fetchApi(
+    `${API_BASE_URL}/api/weather/reverse?${searchParams.toString()}`,
+    "Unable to identify your current location. Please try again.",
+  );
+
+  const result = (await response.json()) as ReverseGeocodingResponse;
 
   return result.data;
 }
