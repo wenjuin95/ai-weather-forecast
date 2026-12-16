@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import type { Location, WeatherData } from "../../../types/weather";
 import { getWeatherCondition } from "../../../utils/weather-condition";
 
@@ -7,10 +8,17 @@ interface CurrentWeatherProps {
 }
 
 function CurrentWeather({ weather, location }: CurrentWeatherProps) {
+  const [imgError, setImgError] = useState(false);
+
   const condition = getWeatherCondition(
-    weather.current.condition.type,
+    weather.current.condition.iconBaseUri,
     weather.current.condition.description,
+    { dark: true, format: "svg" }, // set dark: false if your card uses a light background
   );
+
+  useEffect(() => {
+    setImgError(false);
+  }, [condition.iconUrl]);
 
   const locationDescription = [location.admin1, location.country]
     .filter(Boolean)
@@ -76,10 +84,23 @@ function CurrentWeather({ weather, location }: CurrentWeatherProps) {
       >
         {/* Weather Condition */}
         <div className="flex items-center gap-4">
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-border-subtle bg-surface-elevated text-4xl shadow-inner sm:h-20 sm:w-20 sm:text-5xl">
-            <span role="img" aria-label={condition.description}>
-              {condition.icon}
-            </span>
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-border-subtle bg-surface-elevated shadow-inner sm:h-20 sm:w-20">
+            {condition.iconUrl && !imgError ? (
+              <img
+                src={condition.iconUrl}
+                alt={condition.description}
+                className="h-11 w-11 object-contain sm:h-14 sm:w-14"
+                onError={() => setImgError(true)}
+              />
+            ) : (
+              <span
+                role="img"
+                aria-label={condition.description}
+                className="text-4xl sm:text-5xl"
+              >
+                🌡️
+              </span>
+            )}
           </div>
 
           <div>

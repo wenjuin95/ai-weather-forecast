@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import type { WeatherData } from "../../../types/weather";
 import { getWeatherCondition } from "../../../utils/weather-condition";
 
@@ -5,11 +6,49 @@ interface HourlyForecastProps {
   weather: WeatherData;
 }
 
+interface WeatherConditionIconProps {
+  iconUrl: string;
+  description: string;
+  className?: string;
+  fallbackClassName?: string;
+}
+
+function WeatherConditionIcon({
+  iconUrl,
+  description,
+  className = "h-8 w-8 object-contain",
+  fallbackClassName = "text-3xl",
+}: WeatherConditionIconProps) {
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [iconUrl]);
+
+  if (iconUrl && !imgError) {
+    return (
+      <img
+        src={iconUrl}
+        alt={description}
+        className={className}
+        onError={() => setImgError(true)}
+      />
+    );
+  }
+
+  return (
+    <span role="img" aria-label={description} className={fallbackClassName}>
+      🌡️
+    </span>
+  );
+}
+
 function HourlyForecast({ weather }: HourlyForecastProps) {
   const forecastHours = weather.hourly.map((hour) => {
     const condition = getWeatherCondition(
-      hour.condition.type,
+      hour.condition.iconBaseUri,
       hour.condition.description,
+      { dark: true, format: "svg" },
     );
 
     return {
@@ -54,13 +93,14 @@ function HourlyForecast({ weather }: HourlyForecastProps) {
             }`}
           >
             <div className="flex items-center gap-3">
-              <span
-                className="shrink-0 text-3xl"
-                role="img"
-                aria-label={hour.condition.description}
-              >
-                {hour.condition.icon}
-              </span>
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center">
+                <WeatherConditionIcon
+                  iconUrl={hour.condition.iconUrl}
+                  description={hour.condition.description}
+                  className="h-8 w-8 object-contain"
+                  fallbackClassName="text-3xl"
+                />
+              </div>
 
               <div className="min-w-0 flex-1">
                 <p className="font-mono text-sm font-semibold text-text-primary">
@@ -108,13 +148,14 @@ function HourlyForecast({ weather }: HourlyForecastProps) {
               {index === 0 ? "Now" : formatHour(hour.time)}
             </p>
 
-            <span
-              className="mt-3 block text-3xl"
-              role="img"
-              aria-label={hour.condition.description}
-            >
-              {hour.condition.icon}
-            </span>
+            <div className="mt-3 flex h-10 items-center justify-center">
+              <WeatherConditionIcon
+                iconUrl={hour.condition.iconUrl}
+                description={hour.condition.description}
+                className="h-9 w-9 object-contain"
+                fallbackClassName="text-3xl"
+              />
+            </div>
 
             <p className="mt-2 line-clamp-2 min-h-8 text-xs text-gray-text">
               {hour.condition.description}
