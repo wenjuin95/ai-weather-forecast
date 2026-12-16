@@ -1,4 +1,3 @@
-
 interface NominatimAddress {
   city?: string;
   town?: string;
@@ -28,42 +27,21 @@ export interface ReverseGeocodingResult {
   country_code?: string;
 }
 
-const NOMINATIM_REVERSE_URL =
-  "https://nominatim.openstreetmap.org/reverse";
-
-const LOCALITY_TYPES = [
-  "city",
-  "town",
-  "village",
-  "hamlet",
-  "suburb",
-  "quarter",
-  "neighbourhood",
-];
+const NOMINATIM_REVERSE_URL = "https://nominatim.openstreetmap.org/reverse";
 
 function normalizeAdministrativeName(name: string): string {
-  return name
-    .replace(/\s+City Council$/i, "")
-    .trim();
+  return name.replace(/\s+City(?:\s+Council)?$/i, "").trim();
 }
 
 export async function reverseGeocode(
   latitude: number,
   longitude: number,
 ): Promise<ReverseGeocodingResult> {
-  if (
-    !Number.isFinite(latitude) ||
-    latitude < -90 ||
-    latitude > 90
-  ) {
+  if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90) {
     throw new Error("Invalid latitude.");
   }
 
-  if (
-    !Number.isFinite(longitude) ||
-    longitude < -180 ||
-    longitude > 180
-  ) {
+  if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
     throw new Error("Invalid longitude.");
   }
 
@@ -80,17 +58,14 @@ export async function reverseGeocode(
     `${NOMINATIM_REVERSE_URL}?${params.toString()}`,
     {
       headers: {
-        "User-Agent":
-          "AIWeatherForecast/1.0 (personal weather dashboard)",
+        "User-Agent": "AIWeatherForecast/1.0 (personal weather dashboard)",
       },
       signal: AbortSignal.timeout(10000),
     },
   );
 
   if (!response.ok) {
-    throw new Error(
-      `Reverse geocoding failed with status ${response.status}.`,
-    );
+    throw new Error(`Reverse geocoding failed with status ${response.status}.`);
   }
 
   const data = (await response.json()) as NominatimResponse;
@@ -100,32 +75,13 @@ export async function reverseGeocode(
     throw new Error("No location information was found.");
   }
 
-  const isLocality =
-    data.category === "place" &&
-    LOCALITY_TYPES.includes(data.type ?? "");
-
-  const locality =
-    (isLocality ? data.name : undefined) ??
-    address.town ??
-    address.village ??
-    address.city ??
-    address.municipality ??
-    address.suburb ??
-    address.district ??
-    address.county ??
-    address.state ??
-    address.country;
-
-  const administrativeCity = address.city
+  const name = address.city
     ? normalizeAdministrativeName(address.city)
-    : undefined;
-
-  const name =
-    locality &&
-    administrativeCity &&
-    locality.toLowerCase() !== administrativeCity.toLowerCase()
-      ? `${locality}, ${administrativeCity}`
-      : locality;
+    : (address.municipality ??
+      address.town ??
+      address.village ??
+      address.state ??
+      address.country);
 
   if (!name) {
     throw new Error("Unable to determine the location name.");
