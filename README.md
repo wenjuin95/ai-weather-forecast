@@ -1,4 +1,4 @@
-# AI Weather Forecast
+# Weather Forecast
 
 An AI-powered weather application that combines real-time weather data with AI-generated explanations to help users understand current weather conditions and forecasts.
 
