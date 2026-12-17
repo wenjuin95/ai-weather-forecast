@@ -344,6 +344,14 @@ function App() {
               <p className="mt-1 text-sm text-gray-text">
                 Search any city worldwide for real-time conditions and AI insights.
               </p>
+			  <p className="mt-1 text-sm text-gray-text">
+				Total Visits:{" "}
+				<span className=" py-1 font-mono font-semibold text-accent shadow-[0_0_18px_rgba(56,189,248,0.12)]">
+				  {totalVisits === null
+					? "Loading..."
+					: totalVisits.toLocaleString()}
+				</span>
+			  </p>
             </div>
 
             {/* Search Bar */}
