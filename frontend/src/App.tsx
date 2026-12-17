@@ -22,6 +22,8 @@ import AdditionalWeatherDetails from "./features/weather/components/AdditionalWe
 import WeatherLoading from "./features/weather/components/WeatherLoading";
 import FloatingAssistant from "./features/chat/components/FloatingAssistant";
 import { recordVisit } from "./services/visitor.service";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faLocationCrosshairs } from "@fortawesome/free-solid-svg-icons";
 
 const STORAGE_KEY = "ai-weather-chatbot-last-location";
 const AUTO_DETECT_STORAGE_KEY = "ai-weather-chatbot-auto-detect";
@@ -434,14 +436,15 @@ function App() {
             </div>
 
             {/* ZONE 2 (Right - 5 cols): Clear Action Controls */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-3 sm:justify-end lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-5">
+            <div className="flex flex-wrap items-center gap-3 border-t border-border-subtle pt-3 justify-end lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-5">
               {/* Manual GPS Button */}
               <button
                 type="button"
                 onClick={handleUseCurrentLocation}
                 disabled={isDetectingLocation || isLoadingWeather || isSearching}
                 aria-busy={isDetectingLocation}
-                className="flex items-center justify-center gap-2 rounded-lg border border-marine-light bg-marine-light/10 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-marine-light/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marine-light disabled:cursor-not-allowed disabled:opacity-50"
+                aria-label="Use precise location"
+                className="flex shrink-0 items-center justify-center gap-2 rounded-lg bg-marine-light px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black-base disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isDetectingLocation ? (
                   <>
@@ -449,12 +452,12 @@ function App() {
                       className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current/30 border-t-current"
                       aria-hidden="true"
                     />
-                    Detecting...
+                    <span className="hidden sm:inline">Detecting...</span>
                   </>
                 ) : (
                   <>
-                    <span aria-hidden="true">◎</span>
-                    Use Current Location
+                    <FontAwesomeIcon icon={faLocationCrosshairs} className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">Use Precise Location</span>
                   </>
                 )}
               </button>
@@ -606,7 +609,7 @@ function App() {
       />
 
 	  <footer className="border-t border-border-subtle bg-surface/60 px-4 py-5">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 text-xs text-gray-muted sm:flex-row">
+        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-2 text-xs text-gray-muted sm:flex-row">
           <p>© {new Date().getFullYear()} AI Weather Forecast</p>
         </div>
       </footer>
