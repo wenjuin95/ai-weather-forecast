@@ -21,7 +21,6 @@ import TemperatureChart from "./features/weather/components/TemperatureChart";
 import AdditionalWeatherDetails from "./features/weather/components/AdditionalWeatherDetails";
 import WeatherLoading from "./features/weather/components/WeatherLoading";
 import FloatingAssistant from "./features/chat/components/FloatingAssistant";
-import Footer from "./components/Footer";
 import { recordVisit } from "./services/visitor.service";
 
 const STORAGE_KEY = "ai-weather-chatbot-last-location";
@@ -606,7 +605,11 @@ function App() {
         location={selectedLocation}
       />
 
-	  <Footer totalVisits={totalVisits} />
+	  <footer className="border-t border-border-subtle bg-surface/60 px-4 py-5">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 text-xs text-gray-muted sm:flex-row">
+          <p>© {new Date().getFullYear()} AI Weather Forecast</p>
+        </div>
+      </footer>
     </div>
   );
 }
