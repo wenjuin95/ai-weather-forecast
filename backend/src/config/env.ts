@@ -5,6 +5,7 @@ export interface AppConfig {
   googleWeatherApiKey: string | undefined;
   corsOrigins: string[];
   rateLimiter?: Env["RATE_LIMITER"];
+  visitorDb?: D1Database;
 }
 
 type EnvironmentVariables = Record<string, string | undefined>;

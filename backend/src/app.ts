@@ -5,6 +5,7 @@ import helmet from "helmet";
 import healthRoutes from "./routes/health.routes.js";
 import { createWeatherRoutes } from "./routes/weather.routes.js";
 import { createAiRoutes } from "./routes/ai.routes.js";
+import { createVisitorRoutes } from "./routes/visitor.routes.js";
 
 export function createApp(config: AppConfig) {
   const app = express();
@@ -28,6 +29,7 @@ export function createApp(config: AppConfig) {
   app.use("/api", healthRoutes);
   app.use("/api/weather", createWeatherRoutes(config));
   app.use("/api/ai", createAiRoutes(config));
+  app.use("/api/visitors", createVisitorRoutes(config));
 
   // Centralized error handling
   const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {

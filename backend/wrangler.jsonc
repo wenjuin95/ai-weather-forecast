@@ -12,6 +12,13 @@
 	"GEMINI_MODEL": "gemini-3.5-flash-lite",
 	"CORS_ORIGINS": "http://localhost:5173,https://ai-weather-forecast.pages.dev"
   },
+  "d1_databases": [
+    {
+      "binding": "VISITOR_DB",
+      "database_name": "ai-weather-forecast-db",
+      "database_id": "7cdae3dc-528e-4b1c-99db-4e7acb73c872"
+    }
+  ],
   "durable_objects": {
     "bindings": [
       {

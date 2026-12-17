@@ -2,6 +2,7 @@ declare global {
   namespace Cloudflare {
     interface Env {
       GOOGLE_WEATHER_API_KEY: string;
+      VISITOR_DB: D1Database;
     }
   }
 }
@@ -21,6 +22,7 @@ const config = {
     CORS_ORIGINS: env.CORS_ORIGINS,
   }),
   rateLimiter: env.RATE_LIMITER,
+  visitorDb: env.VISITOR_DB,
 };
 
 const app = createApp(config);
