@@ -21,6 +21,8 @@ import TemperatureChart from "./features/weather/components/TemperatureChart";
 import AdditionalWeatherDetails from "./features/weather/components/AdditionalWeatherDetails";
 import WeatherLoading from "./features/weather/components/WeatherLoading";
 import FloatingAssistant from "./features/chat/components/FloatingAssistant";
+import Footer from "./components/Footer";
+import { recordVisit } from "./services/visitor.service";
 
 const STORAGE_KEY = "ai-weather-chatbot-last-location";
 const AUTO_DETECT_STORAGE_KEY = "ai-weather-chatbot-auto-detect";
@@ -54,7 +56,7 @@ function App() {
   // Weather data state
   const [weather, setWeather] = useState<WeatherData | null>(null);
 
-  // Loading and error states
+  // Loading, error, and retry states
   const [isSearching, setIsSearching] = useState(false);
   const [isLoadingWeather, setIsLoadingWeather] = useState(false);
   const [isDetectingLocation, setIsDetectingLocation] = useState(false);
@@ -65,6 +67,23 @@ function App() {
 
   // Floating Assistant state
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
+
+  // Visitor counter state
+  const [totalVisits, setTotalVisits] = useState<number | null>(null);
+
+  // Record this visit and retrieve the updated visitor count
+  useEffect(() => {
+    async function updateVisitorCount() {
+      try {
+        const result = await recordVisit();
+        setTotalVisits(result.totalVisits);
+      } catch (error) {
+        console.error("Unable to update visitor count:", error);
+      }
+    }
+
+    void updateVisitorCount();
+  }, []);
 
   // Save the selected location to localStorage
   useEffect(() => {
@@ -578,6 +597,8 @@ function App() {
         onClose={() => setIsAssistantOpen(false)}
         location={selectedLocation}
       />
+
+	  <Footer totalVisits={totalVisits} />
     </div>
   );
 }
